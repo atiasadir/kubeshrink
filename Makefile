@@ -5,6 +5,11 @@ COMMIT  ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 DATE    ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS := -s -w -X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.date=$(DATE)
 IMAGE   ?= kubeshrink:dev
+# golangci-lint and govulncheck are pinned, each in its own module under tools/,
+# so neither changes the other's dependencies or KubeShrink's. Dependabot
+# proposes updates.
+GOLANGCI_LINT := go tool -modfile=tools/golangci-lint/go.mod golangci-lint
+GOVULNCHECK   := go tool -modfile=tools/govulncheck/go.mod govulncheck
 # Trivy runs from its official image, pinned by digest (bump it by hand;
 # Dependabot does not read Makefiles). Its vulnerability database is cached in
 # a Docker volume and refreshed when a newer one is published.
@@ -28,11 +33,11 @@ test: ## Run unit tests with the race detector
 goldens: ## Rewrite the golden files after an intended output change, then review the diff
 	go test ./cmd/kubeshrink -run TestGolden -update
 
-lint: ## Run golangci-lint (https://golangci-lint.run)
-	golangci-lint run
+lint: ## Run golangci-lint, at the version pinned in tools/golangci-lint
+	$(GOLANGCI_LINT) run
 
-vuln: ## Check dependencies for known vulnerabilities
-	go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+vuln: ## Check dependencies for known vulnerabilities, with the govulncheck pinned in tools/govulncheck
+	$(GOVULNCHECK) ./...
 
 fmt:
 	gofmt -s -w .
