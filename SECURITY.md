@@ -18,7 +18,7 @@ The project is pre-1.0. Only the latest release, currently 0.1.x, receives fixes
 
 ## How vulnerabilities are handled
 
-- **Dependencies.** Dependabot proposes weekly updates for Go modules, the GitHub Actions the workflows use (pinned to commit SHAs) and the container base images (pinned by digest).
+- **Dependencies.** Dependabot proposes weekly updates for Go modules, the pinned development tools (golangci-lint and govulncheck, each in its own module under `tools/`), the GitHub Actions the workflows use (pinned to commit SHAs) and the container base images (pinned by digest).
 - **Code.** CI runs `govulncheck` on every push and pull request and fails when a known vulnerability is reachable from KubeShrink's code.
 - **Image.** CI builds the container image, scans it with Trivy and fails on HIGH or CRITICAL findings that have a fix; `make image scan` runs the same check locally. CI also keeps a CycloneDX SBOM of the image as a build artifact. The image is a static binary on Azure Linux's distroless minimal base (mcr.microsoft.com/azurelinux/distroless/minimal): no shell and no package manager, so little in it can be vulnerable. To run exactly the image that was scanned, install it by digest with the chart's `image.digest` value.
 - **Schedule.** CI also runs every Monday, so a vulnerability published since the last push still fails CI.

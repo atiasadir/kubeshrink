@@ -12,6 +12,14 @@ updates:
         patterns: ["k8s.io/*", "sigs.k8s.io/*"]
       prometheus:
         patterns: ["github.com/prometheus/*"]
+  # golangci-lint and govulncheck, each pinned in its own module. Only the tool
+  # itself is updated, so each builds with the dependencies it was released with.
+  - package-ecosystem: gomod
+    directories: ["/tools/golangci-lint", "/tools/govulncheck"]
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-type: direct
   - package-ecosystem: github-actions
     directory: /
     schedule:
