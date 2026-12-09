@@ -16,6 +16,7 @@ make test     # unit tests with the race detector
 make lint     # golangci-lint, at the version pinned in tools/golangci-lint
 make e2e      # end-to-end tests on a throwaway kind cluster (needs Docker, kubectl and helm)
 make vuln     # govulncheck, at the version pinned in tools/govulncheck
+make lint-workflows  # actionlint and zizmor on .github/workflows (zizmor runs through uv)
 make example  # run against the synthetic example
 ```
 

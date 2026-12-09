@@ -10,6 +10,11 @@ IMAGE   ?= kubeshrink:dev
 # proposes updates.
 GOLANGCI_LINT := go tool -modfile=tools/golangci-lint/go.mod golangci-lint
 GOVULNCHECK   := go tool -modfile=tools/govulncheck/go.mod govulncheck
+ACTIONLINT    := go tool -modfile=tools/actionlint/go.mod actionlint
+# zizmor is a Python tool, run here through uv; CI runs the same version through
+# zizmor-action. Set ZIZMOR=zizmor to use an installed copy.
+ZIZMOR_VERSION := 1.33.1
+ZIZMOR         ?= uvx zizmor@$(ZIZMOR_VERSION)
 # Trivy runs from its official image, pinned by digest (bump it by hand;
 # Dependabot does not read Makefiles). Its vulnerability database is cached in
 # a Docker volume and refreshed when a newer one is published.
@@ -38,6 +43,15 @@ lint: ## Run golangci-lint, at the version pinned in tools/golangci-lint
 
 vuln: ## Check dependencies for known vulnerabilities, with the govulncheck pinned in tools/govulncheck
 	$(GOVULNCHECK) ./...
+
+.PHONY: lint-workflows actionlint zizmor
+lint-workflows: actionlint zizmor ## Lint .github/workflows with actionlint and zizmor
+
+actionlint: ## Lint the workflows with the actionlint pinned in tools/actionlint
+	$(ACTIONLINT)
+
+zizmor: ## Audit the workflows for security problems with zizmor (needs uv, or ZIZMOR=zizmor)
+	$(ZIZMOR) .github/workflows
 
 fmt:
 	gofmt -s -w .
