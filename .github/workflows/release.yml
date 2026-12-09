@@ -61,8 +61,8 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-      packages: write
-      id-token: write
+      packages: write # push the image to GitHub Container Registry
+      id-token: write # cosign keyless signing with a GitHub OIDC token
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

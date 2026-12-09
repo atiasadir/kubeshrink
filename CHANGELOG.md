@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- CI lints its own workflows: a new `workflows` job runs actionlint (pinned in `tools/actionlint`) and zizmor 1.33.1, with findings on the pull request's lines; `make lint-workflows` runs both locally. CI runs for a pull request now cancel when a newer commit is pushed to it, and the release workflow says why it needs each write permission.
 - The Helm chart (version 0.1.1) installs the released image by default: `image.repository` is `ghcr.io/atiasadir/kubeshrink`, and `image.tag` falls back to the chart's `appVersion`, now `0.1.0`. Pinning it with `image.digest` is recommended. A local build needs `--set image.repository=kubeshrink --set image.tag=dev`, as in the README; `make e2e` sets both.
 - The release workflow stops before it builds or pushes anything when the chart's `appVersion` is not the tag without its `v`. `make release-check VERSION=vX.Y.Z` runs the same check.
 - `SECURITY.md`: the latest release, 0.1.x, is the supported version.
