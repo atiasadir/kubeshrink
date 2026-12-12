@@ -12,6 +12,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels the run for the older commit. Runs on
+# main, manual runs and the weekly run each have their own group.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # Every action is pinned to a full commit SHA; Dependabot proposes updates.
 jobs:
   test:
@@ -47,6 +53,30 @@ jobs:
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
           install-mode: none
+
+  # Lints the workflows themselves: actionlint for syntax, expressions and the
+  # shell in run steps; zizmor for security problems such as template
+  # injection, unpinned actions and broad permissions.
+  workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: tools/actionlint/go.sum
+      # actionlint is pinned in tools/actionlint, the version make actionlint runs.
+      - run: make actionlint
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          inputs: .github/workflows
+          # Keep in step with ZIZMOR_VERSION in the Makefile.
+          version: 1.33.1
+          # Findings show on the pull request's lines, not in the Security tab.
+          advanced-security: false
+          annotations: true
 
   govulncheck:
     runs-on: ubuntu-latest
