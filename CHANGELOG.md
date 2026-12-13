@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Add synthetic regression tests for taints and tolerations, topology spread, and node selection in snapshot scheduling.
+
 ### Changed
 
 - The Helm chart (version 0.1.1) installs the released image by default: `image.repository` is `ghcr.io/atiasadir/kubeshrink`, and `image.tag` falls back to the chart's `appVersion`, now `0.1.0`. Pinning it with `image.digest` is recommended. A local build needs `--set image.repository=kubeshrink --set image.tag=dev`, as in the README; `make e2e` sets both.
