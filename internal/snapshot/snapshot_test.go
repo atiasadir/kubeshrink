@@ -130,6 +130,19 @@ func TestTolerates(t *testing.T) {
 			t.Errorf("%s: Tolerates = %v, want %v", tt.name, got, tt.want)
 		}
 	}
+	// A toleration with no effect matches all Kubernetes taint effects.
+	t.Run("empty effect matches all taint effects", func(t *testing.T) {
+		tol := Toleration{Key: "dedicated", Operator: "Equal", Value: "ml"}
+		for _, effect := range []string{"NoSchedule", "PreferNoSchedule", "NoExecute"} {
+			t.Run(effect, func(t *testing.T) {
+				taintWithEffect := taint
+				taintWithEffect.Effect = effect
+				if !tol.Tolerates(taintWithEffect) {
+					t.Errorf("Tolerates(%q) = false, want true", effect)
+				}
+			})
+		}
+	})
 	if got := taint.String(); got != "dedicated=ml:NoSchedule" {
 		t.Errorf("Taint.String() = %q", got)
 	}
