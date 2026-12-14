@@ -132,5 +132,7 @@ jobs:
         run: |
           {
             echo "Published $IMAGE@$DIGEST, signed by digest, with a CycloneDX SBOM attestation. Tags:"
-            echo "$TAGS" | sed 's/^/- /'
+            # Prefix each tag line. Parameter expansion, not sed: actionlint's
+            # shellcheck rejects `sed 's/^/- /'` (SC2001).
+            echo "- ${TAGS//$'\n'/$'\n- '}"
           } >> "$GITHUB_STEP_SUMMARY"

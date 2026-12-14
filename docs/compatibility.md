@@ -31,7 +31,7 @@ Offline mode and the unit tests read synthetic snapshots (see `examples/`), so t
 
 | Tool | Version | Used for |
 | --- | --- | --- |
-| Go | 1.26.11 | Building and testing. The image is built with the Go toolchain image from MCR (`1.26.11-azurelinux3.0`) with system crypto switched off |
+| Go | 1.26.12 | Building and testing. The image is built with the Go toolchain image from MCR (`1.26.12-1-azurelinux3.0`) with system crypto switched off |
 | Helm | 4.0.4 | Installing the chart locally. CI lints and renders it with the Helm on GitHub's `ubuntu-latest` runner |
 | kube-prometheus-stack | Chart 93.10.0: Prometheus Operator 0.95.2, Prometheus 3.16.0 | Scraping through a ServiceMonitor and a PodMonitor |
 | promtool | 3.16.0 | `promtool check metrics` on `/metrics` |
