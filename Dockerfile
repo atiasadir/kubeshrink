@@ -12,7 +12,7 @@
 # Go toolchain image from MCR. Its default system-crypto backend needs cgo and
 # OpenSSL at run time. MS_GO_NOSYSTEMCRYPTO=1 switches it off, so the binary
 # uses Go's own crypto, is fully static and needs nothing from the base image.
-FROM mcr.microsoft.com/oss/go/microsoft/golang:1.26.12-1-azurelinux3.0@sha256:836407afb382aae388c6ca234938f66eb69f3f2a59ae8b7eb4c2e316d7536130 AS build
+FROM mcr.microsoft.com/oss/go/microsoft/golang:1.26.12-1-azurelinux3.0@sha256:70697257a471421542080624bea4e6b25819ac942d3116d955583bbea586d409 AS build
 ENV CGO_ENABLED=0 MS_GO_NOSYSTEMCRYPTO=1
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -28,7 +28,7 @@ RUN go build -trimpath \
 
 # Azure Linux distroless minimal: patched often, with no shell and no package
 # manager. The binary runs as an unprivileged user.
-FROM mcr.microsoft.com/azurelinux/distroless/minimal:3.0.20261116@sha256:acf5853dc3651b91bdbf3aee1e5383e689452f6637bd9bf74c9537771cafa6c2
+FROM mcr.microsoft.com/azurelinux/distroless/minimal:3.0.20261207@sha256:05942a71b5c9164d6ef7d055e739732c0abec5009f2a022553eef87c90ed8363
 ARG VERSION=dev
 ARG COMMIT=unknown
 LABEL org.opencontainers.image.title="kubeshrink" \
