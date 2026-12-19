@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Add synthetic regression tests for taints and tolerations, topology spread, and node selection in snapshot scheduling.
+
 ### Changed
 
 - CI lints its own workflows: a new `workflows` job runs actionlint (pinned in `tools/actionlint`) and zizmor 1.33.1, with findings on the pull request's lines; `make lint-workflows` runs both locally. CI runs for a pull request now cancel when a newer commit is pushed to it, and the release workflow says why it needs each write permission.
