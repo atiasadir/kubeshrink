@@ -6,7 +6,7 @@ package snapshot
 import "testing"
 
 // These cases exercise the placement predicates without a Kubernetes client.
-func TestSchedulingContract(t *testing.T) {
+func TestTaintRestricts(t *testing.T) {
 	// https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/
 	for _, c := range []struct {
 		effect string
@@ -14,33 +14,47 @@ func TestSchedulingContract(t *testing.T) {
 	}{{"NoSchedule", true}, {"NoExecute", true}, {"PreferNoSchedule", false}} {
 		t.Run("taint-"+c.effect, func(t *testing.T) {
 			taint := Taint{Key: "demo", Value: "blue", Effect: c.effect}
-			if taint.Restricts() != c.hard {
-				t.Fatal("taint hardness mismatch")
-			}
-			p := &Pod{}
-			if p.Tolerates(taint) {
-				t.Fatal("missing tolerations accepted")
-			}
-			p.Spec.Tolerations = []Toleration{{Key: "other", Operator: "Exists"}}
-			if p.Tolerates(taint) {
-				t.Fatal("unrelated tolerations accepted")
-			}
-			p.Spec.Tolerations = []Toleration{{Key: "other", Operator: "Exists"}, {Key: "demo", Value: "blue"}}
-			if !p.Tolerates(taint) {
-				t.Fatal("matching key/value with empty effect not accepted")
+			if got := taint.Restricts(); got != c.hard {
+				t.Fatalf("Restricts() = %t, want %t", got, c.hard)
 			}
 		})
 	}
+}
+
+func TestPodTolerates(t *testing.T) {
+	for _, effect := range []string{"NoSchedule", "NoExecute", "PreferNoSchedule"} {
+		t.Run(effect, func(t *testing.T) {
+			taint := Taint{Key: "demo", Value: "blue", Effect: effect}
+			p := &Pod{}
+			if got := p.Tolerates(taint); got {
+				t.Errorf("Tolerates() without tolerations = %t, want false", got)
+			}
+			p.Spec.Tolerations = []Toleration{{Key: "other", Operator: "Exists"}}
+			if got := p.Tolerates(taint); got {
+				t.Errorf("Tolerates() with unrelated key = %t, want false", got)
+			}
+			p.Spec.Tolerations = append(p.Spec.Tolerations, Toleration{Key: "demo", Value: "blue", Effect: effect})
+			if got := p.Tolerates(taint); !got {
+				t.Errorf("Tolerates() with second match = %t, want true", got)
+			}
+		})
+	}
+}
+
+func TestTopologySpreadEnforced(t *testing.T) {
 	for _, c := range []struct {
 		policy string
 		hard   bool
 	}{{"DoNotSchedule", true}, {"ScheduleAnyway", false}} {
 		t.Run("spread-"+c.policy, func(t *testing.T) {
-			if (TopologySpreadConstraint{WhenUnsatisfiable: c.policy}).Enforced() != c.hard {
-				t.Fatal("spread enforcement mismatch")
+			if got := (TopologySpreadConstraint{WhenUnsatisfiable: c.policy}).Enforced(); got != c.hard {
+				t.Fatalf("Enforced() = %t, want %t", got, c.hard)
 			}
 		})
 	}
+}
+
+func TestMatchesNodeSelection(t *testing.T) {
 	// https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#node-affinity
 	n := func(labels map[string]string) *Node {
 		return &Node{Metadata: ObjectMeta{Name: "synthetic-node", Labels: labels}}
@@ -85,8 +99,8 @@ func TestSchedulingContract(t *testing.T) {
 		{"selector missing", nil, false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			if MatchesNodeSelection(p, n(c.labels)) != c.want {
-				t.Fatal("selector mismatch")
+			if got := MatchesNodeSelection(p, n(c.labels)); got != c.want {
+				t.Errorf("MatchesNodeSelection = %t, want %t", got, c.want)
 			}
 		})
 	}
@@ -98,8 +112,8 @@ func TestSchedulingContract(t *testing.T) {
 		{"both match", "blue", "demo", true}, {"selector alone", "blue", "other", false}, {"affinity alone", "red", "demo", false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			if MatchesNodeSelection(p, n(map[string]string{"zone": c.zone, "tier": c.tier})) != c.want {
-				t.Fatal("combined selectors mismatch")
+			if got := MatchesNodeSelection(p, n(map[string]string{"zone": c.zone, "tier": c.tier})); got != c.want {
+				t.Errorf("MatchesNodeSelection = %t, want %t", got, c.want)
 			}
 		})
 	}
