@@ -1,0 +1,164 @@
+[
+  {
+    "id": "replica-floor",
+    "layer": "replicas",
+    "title": "Workload held at its autoscaler minimum",
+    "explanation": "HPA minReplicas or KEDA minReplicaCount sets a lower bound. At the minimum, the pods exist because of configuration, not load."
+  },
+  {
+    "id": "keda-paused",
+    "layer": "replicas",
+    "title": "KEDA scaling paused",
+    "explanation": "autoscaling.keda.sh/paused-replicas on a ScaledObject pins the workload at that count. Emitted by the replica-floor check."
+  },
+  {
+    "id": "keda-hpa-conflict",
+    "layer": "replicas",
+    "title": "KEDA ScaledObject and a separate HPA on one workload",
+    "explanation": "KEDA creates and owns an HPA for each ScaledObject. A second, user-made HPA on the same target fights it. Emitted by the replica-floor check."
+  },
+  {
+    "id": "downscaler-excluded",
+    "layer": "replicas",
+    "title": "Workload excluded from kube-downscaler",
+    "explanation": "downscaler/exclude=true makes scheduled off-hours downscaling skip the workload. Emitted by the replica-floor check."
+  },
+  {
+    "id": "downscaler-vs-hpa-floor",
+    "layer": "replicas",
+    "title": "kube-downscaler target below the HPA minimum",
+    "explanation": "kube-downscaler lowers replicas off-hours, but an HPA with a higher minReplicas scales them straight back up. Emitted by the replica-floor check."
+  },
+  {
+    "id": "requests-above-vpa",
+    "layer": "requests",
+    "title": "Requests above the VPA recommendation",
+    "explanation": "A container requests more CPU or memory than its VPA's upper bound (high confidence) or more than 25% above its target (medium). Oversized requests make nodes look full on paper."
+  },
+  {
+    "id": "vpa-not-applied",
+    "layer": "requests",
+    "title": "VPA recommendation not applied",
+    "explanation": "The VPA's update mode is Off, or Initial while running pods still differ from its target by more than 25%, so the recommended size is known but not used. Emitted by the requests check."
+  },
+  {
+    "id": "vpa-hpa-conflict",
+    "layer": "requests",
+    "title": "VPA and HPA act on the same resource",
+    "explanation": "An HPA scales on CPU or memory utilization while a VPA in an applying mode changes the same requests. The VPA project lists this as a known limitation (https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler#known-limitations). Emitted by the requests check."
+  },
+  {
+    "id": "vpa-min-allowed",
+    "layer": "requests",
+    "title": "VPA minAllowed above what usage suggests",
+    "explanation": "The VPA resourcePolicy minAllowed keeps the recommendation above the uncapped target computed from usage. Emitted by the requests check."
+  },
+  {
+    "id": "spread-constraint",
+    "layer": "policy",
+    "title": "Replicas forced onto separate nodes or zones",
+    "explanation": "Required pod anti-affinity or an enforced topology spread keeps a workload's replicas apart, which limits how tightly they can be packed."
+  },
+  {
+    "id": "no-room-elsewhere",
+    "layer": "policy",
+    "title": "No other node can take a pod",
+    "explanation": "Each pod that must move is placed, largest first, on another schedulable node that matches its node selector and required node affinity, tolerates its taints, respects required pod (anti-)affinity, topology spread and host ports, and has free requests. A pod that fits nowhere keeps the node."
+  },
+  {
+    "id": "pdb-zero-disruptions",
+    "layer": "policy",
+    "title": "PodDisruptionBudget allows zero disruptions",
+    "explanation": "Draining uses the eviction API, which refuses to evict a pod whose PDB has status.disruptionsAllowed=0. Structural when minAvailable equals the replica count (or maxUnavailable is 0); transient when some pods are unhealthy."
+  },
+  {
+    "id": "multiple-pdbs",
+    "layer": "policy",
+    "title": "Pod selected by more than one PDB",
+    "explanation": "The eviction API refuses to evict a pod covered by several PDBs, even when each has room. Emitted by the PDB check."
+  },
+  {
+    "id": "karpenter-do-not-disrupt",
+    "layer": "policy",
+    "title": "Karpenter do-not-disrupt annotation",
+    "explanation": "karpenter.sh/do-not-disrupt=true on a pod or node tells Karpenter never to voluntarily remove that node (consolidation, drift, expiry)."
+  },
+  {
+    "id": "ca-safe-to-evict-false",
+    "layer": "policy",
+    "title": "Pod marked not safe to evict",
+    "explanation": "cluster-autoscaler.kubernetes.io/safe-to-evict=false on a pod stops Cluster Autoscaler from removing the node it runs on."
+  },
+  {
+    "id": "pod-without-controller",
+    "layer": "policy",
+    "title": "Pod without a controller",
+    "explanation": "A bare pod (no ownerReference with controller=true) would not be recreated elsewhere, so Cluster Autoscaler keeps its node unless the pod is annotated safe-to-evict=true."
+  },
+  {
+    "id": "local-storage",
+    "layer": "policy",
+    "title": "Pod uses emptyDir or hostPath storage",
+    "explanation": "With --skip-nodes-with-local-storage enabled, Cluster Autoscaler will not remove a node whose pods use local volumes, unless they are listed in safe-to-evict-local-volumes."
+  },
+  {
+    "id": "kube-system-pod",
+    "layer": "policy",
+    "title": "kube-system pod without a PDB",
+    "explanation": "With --skip-nodes-with-system-pods enabled, Cluster Autoscaler will not remove a node running a non-DaemonSet kube-system pod that has no PDB."
+  },
+  {
+    "id": "control-plane-node",
+    "layer": "nodes",
+    "title": "Control-plane node",
+    "explanation": "node-role.kubernetes.io/control-plane (or the older node-role.kubernetes.io/master) marks a node that runs the control plane. No node autoscaler removes it, so it is reported as managed by none, and the cluster's counts and metrics leave it out. When every node is a control-plane node, as in a single-node local cluster, they run the workloads and count like any other."
+  },
+  {
+    "id": "ca-scale-down-disabled",
+    "layer": "nodes",
+    "title": "Cluster Autoscaler scale-down disabled on the node",
+    "explanation": "cluster-autoscaler.kubernetes.io/scale-down-disabled=true on a node excludes it from Cluster Autoscaler scale-down."
+  },
+  {
+    "id": "utilization-above-threshold",
+    "layer": "nodes",
+    "title": "Node too busy to be a scale-down candidate",
+    "explanation": "Cluster Autoscaler only considers nodes whose requested CPU or memory is below --scale-down-utilization-threshold (0.5 by default)."
+  },
+  {
+    "id": "karpenter-consolidation-policy",
+    "layer": "nodes",
+    "title": "NodePool only consolidates empty nodes",
+    "explanation": "consolidationPolicy WhenEmpty tells Karpenter to remove only nodes without workload pods; underused nodes stay."
+  },
+  {
+    "id": "karpenter-consolidation-disabled",
+    "layer": "nodes",
+    "title": "NodePool consolidation turned off",
+    "explanation": "consolidateAfter: Never turns consolidation off for the NodePool. Emitted by the NodePool check."
+  },
+  {
+    "id": "karpenter-budget",
+    "layer": "nodes",
+    "title": "NodePool disruption budget allows no disruptions",
+    "explanation": "A budget of 0 nodes, always or during a scheduled window, stops Karpenter from consolidating. Emitted by the NodePool check."
+  },
+  {
+    "id": "karpenter-not-consolidatable-yet",
+    "layer": "nodes",
+    "title": "Karpenter still waiting before considering the node",
+    "explanation": "Karpenter considers a node for consolidation only after consolidateAfter has passed since pods were last added or removed. Emitted by the NodePool check."
+  },
+  {
+    "id": "karpenter-needs-new-node",
+    "layer": "nodes",
+    "title": "Karpenter needs a new node for a pod",
+    "explanation": "Karpenter's consolidation simulation counts a node it could create as a hostname domain with no pods, so a topology spread on kubernetes.io/hostname (DoNotSchedule or ScheduleAnyway) rules out every existing node that already runs maxSkew matching pods, even where the scheduler would accept the pod. Such a pod needs a new node, so Karpenter can only replace the node, and only with a cheaper instance type."
+  },
+  {
+    "id": "autoscaler-event",
+    "layer": "nodes",
+    "title": "What the autoscaler itself reported",
+    "explanation": "Events from Cluster Autoscaler or Karpenter (e.g. DisruptionBlocked, Unconsolidatable, ScaleDownFailed) on the node, its NodeClaim or its pods, quoted as evidence."
+  }
+]
