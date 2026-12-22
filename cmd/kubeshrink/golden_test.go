@@ -24,16 +24,24 @@ var update = flag.Bool("update", false, "rewrite the golden files in testdata/go
 
 const goldenDir = "testdata/golden"
 
-// TestGolden runs explain on every example snapshot, as text and as JSON, and
-// compares the output with the files in testdata/golden. It covers the
-// cluster, all nodes, each node and each namespace that has pods, so a change
-// to a rule, a number or the wording shows up as a diff in review.
+// TestGolden runs rules, and explain on every example snapshot, as text and as
+// JSON, and compares the output with the files in testdata/golden. For a
+// snapshot it covers the cluster, all nodes, each node and each namespace that
+// has pods, so a change to a rule, a number or the wording shows up as a diff
+// in review.
 func TestGolden(t *testing.T) {
 	dirs, err := filepath.Glob(filepath.Join("..", "..", "examples", "*"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	produced := map[string]bool{}
+	for _, format := range []string{"txt", "json"} {
+		path := filepath.Join(goldenDir, "rules."+format)
+		produced[path] = true
+		t.Run(filepath.Base(path), func(t *testing.T) {
+			checkGolden(t, path, commandOutput(t, []string{"rules"}, format))
+		})
+	}
 	for _, dir := range dirs {
 		snap, err := snapshot.Load(dir)
 		if err != nil {
@@ -48,7 +56,8 @@ func TestGolden(t *testing.T) {
 				path := filepath.Join(goldenDir, example, strings.Join(args, "-")+"."+format)
 				produced[path] = true
 				t.Run(example+"/"+filepath.Base(path), func(t *testing.T) {
-					checkGolden(t, path, explainOutput(t, dir, args, format))
+					argv := append([]string{"explain"}, args...)
+					checkGolden(t, path, commandOutput(t, append(argv, "-f", dir), format))
 				})
 			}
 		}
@@ -78,12 +87,10 @@ func goldenCommands(s *snapshot.Snapshot) [][]string {
 	return cmds
 }
 
-// explainOutput runs `kubeshrink explain <args> -f <dir>` and returns what it
-// printed.
-func explainOutput(t *testing.T, dir string, args []string, format string) []byte {
+// commandOutput runs `kubeshrink <argv>`, with -o json for the json format, and
+// returns what it printed.
+func commandOutput(t *testing.T, argv []string, format string) []byte {
 	t.Helper()
-	argv := append([]string{"explain"}, args...)
-	argv = append(argv, "-f", dir)
 	if format == "json" {
 		argv = append(argv, "-o", "json")
 	}
