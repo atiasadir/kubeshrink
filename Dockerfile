@@ -12,7 +12,7 @@
 # Go toolchain image from MCR. Its default system-crypto backend needs cgo and
 # OpenSSL at run time. MS_GO_NOSYSTEMCRYPTO=1 switches it off, so the binary
 # uses Go's own crypto, is fully static and needs nothing from the base image.
-FROM mcr.microsoft.com/oss/go/microsoft/golang:1.26.12-1-azurelinux3.0@sha256:70697257a471421542080624bea4e6b25819ac942d3116d955583bbea586d409 AS build
+FROM mcr.microsoft.com/oss/go/microsoft/golang:1.26.12-1-azurelinux3.0@sha256:7dba04f3e5218975f9766cd058b773ed85a6fe6416722347841d5b640d877a8e AS build
 ENV CGO_ENABLED=0 MS_GO_NOSYSTEMCRYPTO=1
 WORKDIR /src
 COPY go.mod go.sum ./
