@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Add synthetic regression tests for taints and tolerations, topology spread, and node selection in snapshot scheduling.
+- Golden files for `kubeshrink rules`, as text and as JSON, and a test that fails when the rules table in `docs/DESIGN.md` and the rule catalog do not list the same rules.
 
 ### Changed
 
