@@ -33,7 +33,7 @@ Packing is measured with resource requests. A namespace's **idle share** is its 
 
 ## Quick start
 
-Requires Go 1.26+.
+Requires Go 1.27+.
 
 ```sh
 make build
